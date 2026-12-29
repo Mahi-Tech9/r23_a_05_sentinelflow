@@ -1,4 +1,7 @@
-# SentinelFlow: is it safe?
+# SentinelFlow
+
+An Agentic AI-Based Multi-Agent Framework for Intelligent Cyber
+Threat Detection, Investigation and Automated Incident Response.
 
 A local web app that checks **files, links and form data** for threats using a small team of detection
 agents and machine-learning models, with two separate portals:
