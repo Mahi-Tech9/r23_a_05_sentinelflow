@@ -1,5 +1,0 @@
-# One domain per line. Any link to these (or their subdomains) is rated MALICIOUS.
-# Admins can also add entries from the portal by confirming a flagged link as malicious.
-# Reserved .test names so the demo works without listing real attack infrastructure:
-malware-demo.test
-phishing-demo.test

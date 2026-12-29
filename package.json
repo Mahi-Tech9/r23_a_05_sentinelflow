@@ -1,1 +1,0 @@
-{ "private": true, "type": "module", "description": "Marks the extension sources as ES modules so the unit tests can run in Node." }

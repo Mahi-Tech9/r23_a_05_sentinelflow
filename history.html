@@ -1,6 +1,0 @@
-{% extends "base.html" %}{% block title %}Case history{% endblock %}{% block content %}
-<h1>Case <span class="hl">history</span></h1>
-<div class="card scroll">{% if scans %}<table><thead><tr><th>When</th><th>Type</th><th>Subject</th><th>Verdict</th><th>Escalation</th><th></th></tr></thead><tbody>
-{% for s in scans %}<tr><td class="small">{{ s.created_at|dt }}</td><td>{{ m.kind(s.kind) }}</td><td class="mono small">{{ m.src(s) }} {{ s.label[:80] }}</td><td>{{ m.badge(s.effective_verdict) }}</td><td>{{ m.review(s) }}</td><td><a href="/app/scans/{{ s.id }}">Open</a></td></tr>{% endfor %}
-</tbody></table>{% else %}<p class="muted">No cases yet. <a href="/app">Open an investigation</a></p>{% endif %}</div>
-{% endblock %}
