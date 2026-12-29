@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}SentinelFlow{% endblock %}</title>
+<link rel="icon" type="image/svg+xml" href="/static/logo.svg">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="{{ 't-admin' if (portal == 'admin' or role == 'admin') else 't-user' }}{% block bodyclass %}{% endblock %}">
+{% import "_macros.html" as m with context %}
+{% block canvas %}<canvas id="fx" data-fx="{% block fx %}net{% endblock %}" data-alpha="{% block fxalpha %}.6{% endblock %}" aria-hidden="true"></canvas>{% endblock %}
+{% block topbar %}
+<header class="top"><div class="wrap">
+  <a class="brand" href="/"><img src="/static/logo.svg" alt="">SentinelFlow</a>
+  <nav>
+  {% if role == 'user' %}
+    <a href="/app" class="{{ 'on' if request.url.path == '/app' }}">Investigations</a>
+    <a href="/app/history" class="{{ 'on' if request.url.path == '/app/history' }}">Case History</a>
+    <a href="/app/extension" class="{{ 'on' if request.url.path.startswith('/app/extension') }}">Browser Extension</a>
+  {% elif role == 'admin' %}
+    <a href="/admin" class="{{ 'on' if request.url.path == '/admin' }}">SOC Overview</a>
+    <a href="/admin/reviews" class="{{ 'on' if request.url.path.startswith('/admin/reviews') }}">Escalation Queue</a>
+    <a href="/admin/performance" class="{{ 'on' if request.url.path == '/admin/performance' }}">Detection Efficacy</a>
+    <a href="/admin/intel" class="{{ 'on' if request.url.path == '/admin/intel' }}">Case Decisions</a>
+  {% endif %}
+  </nav>
+  {% if role %}<div class="who"><span class="tag">{{ 'SOC Lead' if role == 'admin' else 'Analyst' }}</span> {{ username }}
+    <form method="post" action="/logout" class="inline">{{ m.csrf_field() }}<button class="btn ghost sm" type="submit">End shift</button></form></div>{% endif %}
+</div></header>
+{% endblock %}
+{% block body %}
+<main><div class="wrap">
+  {% for f in flashes %}<div class="flash {{ f.kind }}" role="status">{{ f.msg }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</div></main>
+{% endblock %}
+<div id="scanner" class="scanner" hidden role="status" aria-live="polite"><div class="radar"><i></i></div><div class="scan-text" id="scanText"></div></div>
+<script src="/static/fx.js"></script>
+<script src="/static/app.js"></script>
+</body></html>

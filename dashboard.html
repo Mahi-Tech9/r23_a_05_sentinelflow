@@ -1,0 +1,48 @@
+{% extends "base.html" %}{% block title %}Investigations{% endblock %}{% block content %}
+<div class="card hud">
+  <div><div class="muted small">ANALYST TIER</div><div class="rank">{{ hud.rank }}</div></div>
+  <div class="xp"><div class="small muted">{{ hud.xp_text }}</div><div class="bar"><i class="xpfill" data-w="{{ hud.pct }}"></i></div></div>
+  <div class="stat"><b data-count="{{ hud.total }}">0</b><span>Cases opened</span></div>
+  <div class="stat"><b data-count="{{ hud.threats }}">0</b><span>Threats detected</span></div>
+</div>
+
+<h1>Open a new <span class="hl">investigation</span></h1>
+<div class="missions">
+  <a href="/app?tab=file" data-tab="file" class="mission {{ 'on' if tab == 'file' }}" aria-selected="{{ 'true' if tab == 'file' else 'false' }}"><span class="lvl">INV-01</span><span class="ico">📄</span><b>Artifact analysis</b><span class="s">Upload a file for static analysis</span></a>
+  <a href="/app?tab=url" data-tab="url" class="mission {{ 'on' if tab == 'url' }}" aria-selected="{{ 'true' if tab == 'url' else 'false' }}"><span class="lvl">INV-02</span><span class="ico">🔗</span><b>URL reputation</b><span class="s">Look up a suspicious link</span></a>
+  <a href="/app?tab=data" data-tab="data" class="mission {{ 'on' if tab == 'data' }}" aria-selected="{{ 'true' if tab == 'data' else 'false' }}"><span class="lvl">INV-03</span><span class="ico">⌨️</span><b>Payload inspection</b><span class="s">Form data, JSON, messages</span></a>
+</div>
+
+<div class="card">
+  <section data-panel="file" {{ 'hidden' if tab != 'file' }}>
+    <form method="post" action="/app/scan/file" enctype="multipart/form-data" data-scan>{{ m.csrf_field() }}
+      <div class="drop"><div><strong>Drop an artifact here</strong> or choose one</div>
+        <input type="file" name="upload" required aria-label="File to check"><div id="picked" class="muted small mt"></div></div>
+      <p class="muted small">Any file type, up to {{ max_mb }} MB. Static analysis only: the artifact is never opened or executed.</p>
+      <button class="btn" type="submit">⚡ Run triage</button>
+    </form>
+  </section>
+  <section data-panel="url" {{ 'hidden' if tab != 'url' }}>
+    <form method="post" action="/app/scan/url" data-scan>{{ m.csrf_field() }}
+      <label for="url">Suspicious URL</label>
+      <input id="url" name="url" type="text" placeholder="https://example.com/page" maxlength="2048" autocomplete="off" required>
+      <p class="muted small">Judged from the address alone (domain, structure, IOC blocklists). The URL is never visited, so nothing detonates.</p>
+      <button class="btn" type="submit">⚡ Run triage</button>
+    </form>
+  </section>
+  <section data-panel="data" {{ 'hidden' if tab != 'data' }}>
+    <form method="post" action="/app/scan/data" data-scan>{{ m.csrf_field() }}
+      <label for="data">Payload (form data, message, JSON, query string, code)</label>
+      <textarea id="data" name="data" placeholder='name=Asha&comment=Hello   or paste JSON, an email body, a code snippet…' maxlength="20000" required></textarea>
+      <p class="muted small">Hunts for injection (SQL, script, command), phishing lures and risky embedded URLs. Up to 20,000 characters.</p>
+      <button class="btn" type="submit">⚡ Run triage</button>
+    </form>
+  </section>
+</div>
+
+<h2>Recent cases</h2>
+{% if recent %}<div class="card scroll"><table><thead><tr><th>Type</th><th>Subject</th><th>Verdict</th><th>Status</th><th></th></tr></thead><tbody>
+{% for s in recent %}<tr><td>{{ m.kind(s.kind) }}</td><td class="mono small">{{ s.label[:70] }}</td><td>{{ m.badge(s.effective_verdict) }}</td><td>{{ m.review(s) }}</td><td><a href="/app/scans/{{ s.id }}">Open</a></td></tr>{% endfor %}
+</tbody></table><p class="small"><a href="/app/history">Open full case history</a></p></div>
+{% else %}<p class="muted">No cases yet. Pick an investigation type above to begin.</p>{% endif %}
+{% endblock %}

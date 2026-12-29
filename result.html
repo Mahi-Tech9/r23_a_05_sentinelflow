@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% block title %}Result{% endblock %}{% block content %}
+{% set ev = scan.effective_verdict %}
+{% set flavor = {'SAFE': 'Benign · no IOCs', 'SUSPICIOUS': 'Suspicious · triage needed', 'MALICIOUS': 'Malicious · IOCs confirmed'} %}
+<p><a href="/app">◂ New investigation</a></p>
+<div class="card">
+  <div class="result">
+    <div class="gauge g-{{ scan.verdict|lower }}" role="img" aria-label="Risk {{ (scan.risk * 100)|round|int }} out of 100">
+      <svg viewBox="0 0 120 120"><circle class="trk" cx="60" cy="60" r="52"/><circle class="val" cx="60" cy="60" r="52" stroke-dasharray="{{ (scan.risk * 326.7)|round(1) }} 327"/></svg>
+      <div class="num"><span data-count="{{ (scan.risk * 100)|round|int }}">0</span><small>THREAT SCORE</small></div>
+    </div>
+    <div class="grow">
+      <div class="muted small">{{ m.kind(scan.kind) }} analysed {{ scan.created_at|dt }}</div>
+      <div class="banner {{ ev|lower }}">{{ flavor[ev] }}</div>
+      <div>{{ m.badge(ev) }} {{ m.review(scan) if scan.review_status != 'NONE' }}</div>
+      <div class="mono wrapall mt">{{ scan.label }}</div>
+    </div>
+  </div>
+  {% if scan.review_status == 'CLEARED' %}<div class="note mt"><strong>The SOC lead closed this escalation as a false positive and cleared it as safe.</strong>{% if scan.admin_note %}<br>SOC lead note: {{ scan.admin_note }}{% endif %}<br><span class="muted small">Original automated verdict: {{ scan.verdict }}.</span></div>
+  {% elif scan.review_status == 'CONFIRMED' %}<div class="note mt"><strong>The SOC lead confirmed this as a true positive: malicious. Do not use it.</strong>{% if scan.admin_note %}<br>SOC lead note: {{ scan.admin_note }}{% endif %}</div>
+  {% elif scan.intel_override == 'CLEAN' %}<div class="note mt">A SOC lead previously reviewed this exact item and approved it as safe.</div>
+  {% else %}<p class="mt">{{ scan.summary }}</p>{% endif %}
+</div>
+
+<div class="grid g2">
+  <div class="card"><h2>Indicators of compromise</h2>{{ m.reasons(scan.reasons) }}</div>
+  {% if scan.runs %}<div class="card"><h2>Detection pipeline</h2>{{ m.agent_table(scan.runs) }}<p class="muted small mt">Time to verdict {{ scan.total_latency_ms }} ms.</p></div>
+  {% else %}<div class="card"><h2>Source</h2><p class="muted">Detected by your browser extension. The SOC lead has been notified automatically.</p></div>{% endif %}
+</div>
+
+{% if scan.verdict != 'SAFE' %}
+<div class="card"><h2>Think this is a false positive?</h2>
+{% if scan.review_status == 'NONE' %}
+  <p class="muted">If you're confident this {{ m.kind(scan.kind)|lower }} is benign, escalate it. The SOC lead will review the evidence and, if they agree, close it as a false positive.</p>
+  <form method="post" action="/app/scans/{{ scan.id }}/flag">{{ m.csrf_field() }}
+    <label for="reason">Analyst notes: why is it benign? (optional)</label>
+    <textarea id="reason" name="reason" maxlength="1000" class="ta-sm"></textarea>
+    <p><button class="btn alt" type="submit">⚑ Escalate to SOC lead</button></p></form>
+{% elif scan.review_status == 'PENDING' %}<p>{{ m.review(scan) }} You escalated this on {{ scan.flagged_at|dt }}. The outcome will appear here.</p>
+{% else %}<p>{{ m.review(scan) }} Triaged {{ scan.reviewed_at|dt }}.</p>{% endif %}
+</div>{% endif %}
+{% endblock %}

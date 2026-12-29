@@ -1,0 +1,13 @@
+# Runtime
+fastapi>=0.115
+uvicorn[standard]>=0.30
+jinja2>=3.1
+python-multipart>=0.0.9
+sqlalchemy>=2.0.30
+itsdangerous>=2.2
+python-dotenv>=1.0
+scikit-learn>=1.4
+numpy>=1.26
+# Tests
+httpx>=0.27
+pytest>=8.0
