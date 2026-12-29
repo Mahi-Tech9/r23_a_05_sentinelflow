@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% block title %}SOC overview{% endblock %}{% block content %}
+<h1>SOC <span class="hl">overview</span></h1>
+<div class="grid g4">
+  <div class="card kpi"><b>{{ ov.total }}</b><span>Total cases</span></div>
+  <div class="card kpi"><b>{{ ov.pending }}</b><span>Escalations awaiting triage</span></div>
+  <div class="card kpi"><b>{{ ov.from_extension }}</b><span>Cases from the browser extension</span></div>
+  <div class="card kpi"><b>{{ ov.users }}</b><span>Analysts onboarded</span></div>
+  <div class="card kpi"><b>{{ ov.avg_latency_ms }} ms</b><span>Mean time to verdict</span></div>
+  <div class="card kpi"><b>{{ ov.false_alarm_rate if ov.false_alarm_rate is not none else '-' }}{{ '%' if ov.false_alarm_rate is not none }}</b><span>False-positive rate ({{ ov.reviewed }} triaged)</span></div>
+  <div class="card kpi"><b>{{ ov.flag_rate if ov.flag_rate is not none else '-' }}{{ '%' if ov.flag_rate is not none }}</b><span>Of detections, escalated by analysts</span></div>
+</div>
+<div class="grid g2">
+  <div class="card"><h2>Cases per day</h2>
+    {% set labels = ov.per_day.keys()|list %}{{ charts.bars(labels, [('All cases', ov.per_day.values()|map('first')|list), ('Warnings', ov.per_day.values()|map('last')|list)]) }}
+    <div class="legend"><span><i class="i-brand"></i>All cases</span><span><i class="i-warn"></i>Suspicious or malicious detections</span></div></div>
+  <div class="card"><h2>Verdict distribution</h2>
+    <div class="row">
+    {{ charts.donut([('Safe', ov.by_verdict.SAFE, 'good'), ('Suspicious', ov.by_verdict.SUSPICIOUS, 'warn'), ('Malicious', ov.by_verdict.MALICIOUS, 'bad')]) }}
+    <div class="legend col"><span><i class="i-good"></i>Safe {{ ov.by_verdict.SAFE }}</span><span><i class="i-warn"></i>Suspicious {{ ov.by_verdict.SUSPICIOUS }}</span><span><i class="i-bad"></i>Malicious {{ ov.by_verdict.MALICIOUS }}</span>
+      <span class="mt">Artifacts {{ ov.by_kind.file }} · URLs {{ ov.by_kind.url }} · Payloads {{ ov.by_kind.data }}</span></div></div></div>
+</div>
+<div class="card"><h2>Escalation queue</h2>
+  {% if pending %}<table><thead><tr><th>Escalated</th><th>Type</th><th>Subject</th><th>Detection</th><th></th></tr></thead><tbody>
+  {% for s in pending %}<tr><td class="small">{{ s.flagged_at|dt }}</td><td>{{ m.kind(s.kind) }}</td><td class="mono small">{{ m.src(s) }} {{ s.label[:60] }}</td><td>{{ m.badge(s.verdict) }}</td><td><a href="/admin/reviews/{{ s.id }}">Triage</a></td></tr>{% endfor %}</tbody></table>
+  {% else %}<p class="muted">Queue clear. Subjects only appear here when an analyst escalates a detection.</p>{% endif %}</div>
+<div class="card scroll"><h2>Audit trail</h2><table><thead><tr><th>Time</th><th>Who</th><th>Action</th><th>Target</th></tr></thead><tbody>
+{% for a in audit_rows %}<tr><td class="small">{{ a.ts|dt }}</td><td>{{ a.actor }}</td><td>{{ a.action }}</td><td class="small muted">{{ a.target }}</td></tr>{% else %}<tr><td colspan="4" class="muted">No activity yet.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

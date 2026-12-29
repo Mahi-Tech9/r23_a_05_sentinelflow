@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% block title %}Detection efficacy{% endblock %}{% block content %}
+<h1>Detection <span class="hl">efficacy</span> <span class="muted small">models &amp; agents</span></h1>
+<div class="note">Ground truth comes from your triage decisions: <strong>True positive</strong> = the detection was right, <strong>False positive</strong> = false alarm. Only escalated items get triaged, so “precision” measures how often detections on <em>disputed</em> items were right. Training metrics (below) are measured on a held-out test split.</div>
+
+<h2 class="mt">Agents</h2>
+<div class="card scroll"><table><thead><tr><th>Agent</th><th class="num">Runs</th><th class="num">Errors</th><th class="num">Avg ms</th><th class="num">p95 ms</th><th class="num">Flag rate</th><th class="num">Triaged</th><th class="num">Precision</th><th class="num">Caught real</th></tr></thead><tbody>
+{% for a in agents %}<tr><td><strong>{{ a.title }}</strong></td><td class="num">{{ a.runs }}</td><td class="num">{{ a.errors }}</td><td class="num">{{ a.avg_ms }}</td><td class="num">{{ a.p95_ms }}</td>
+<td class="num">{{ (a.flag_rate ~ '%') if a.flag_rate is not none else '-' }}</td><td class="num">{{ a.reviewed }}</td>
+<td class="num">{{ (a.precision ~ '%') if a.precision is not none else '-' }}</td><td class="num">{{ (a.recall ~ '%') if a.recall is not none else '-' }}</td></tr>{% endfor %}</tbody></table>
+<p class="muted small">“Caught real” = of triaged items you confirmed as true positives, how many this agent had flagged.</p></div>
+<div class="card"><h2>Average response time per agent</h2>{{ charts.hbars(latency_rows, unit=' ms') }}</div>
+
+<h2>Detection models</h2>
+{% for kind, label in [('url','Link model'),('file','File model'),('data','Data / form-input model')] %}
+{% set t = trained.get(kind) %}{% set lv = live.get(kind) %}
+<div class="card"><h3>{{ label }} {% if t %}<span class="tag">{{ t.selected }}</span>{% endif %}</h3>
+{% if t %}
+  <div class="muted small">Trained {{ t.trained_at }} · {{ t.train_samples }} training / {{ t.test_samples }} test samples · data: {{ t.data_source }} · scikit-learn {{ t.sklearn }}</div>
+  {% if t.data_source == 'synthetic bootstrap' %}<div class="note mt">{{ t.note }}</div>{% endif %}
+  <div class="scroll mt"><table><thead><tr><th>Candidate</th><th class="num">Accuracy</th><th class="num">Precision</th><th class="num">Recall</th><th class="num">F1</th><th class="num">ROC AUC</th><th class="num">False-positive rate</th><th class="num">Predict ms</th></tr></thead><tbody>
+  {% for name, c in t.candidates.items() %}<tr><td>{{ name }}{% if name == t.selected %} <span class="badge b-cleared">active</span>{% endif %}</td><td class="num">{{ '%.1f'|format(c.accuracy*100) }}%</td><td class="num">{{ '%.1f'|format(c.precision*100) }}%</td><td class="num">{{ '%.1f'|format(c.recall*100) }}%</td><td class="num">{{ '%.3f'|format(c.f1) }}</td><td class="num">{{ c.roc_auc if c.roc_auc is not none else '-' }}</td><td class="num">{{ '%.1f'|format(c.false_positive_rate*100) }}%</td><td class="num">{{ c.predict_ms_per_sample }}</td></tr>{% endfor %}</tbody></table></div>
+  {% set cm = t.candidates[t.selected].confusion %}
+  <div class="grid g2 mt"><div><div class="muted small">Confusion matrix of active model (test set)</div>
+    <div class="cm mt"><div class="h"></div><div class="h">Predicted safe</div><div class="h">Predicted malicious</div>
+    <div class="h">Actually safe</div><div>{{ cm.tn }}</div><div>{{ cm.fp }}</div>
+    <div class="h">Actually malicious</div><div>{{ cm.fn }}</div><div>{{ cm.tp }}</div></div></div>
+    <div><div class="muted small">Live, against your triage decisions</div>
+    {% if lv and lv.reviewed %}<p class="mt"><strong>{{ lv.reviewed }}</strong> triaged · precision <strong>{{ (lv.precision ~ '%') if lv.precision is not none else '-' }}</strong> · confirmed-bad caught <strong>{{ (lv.recall ~ '%') if lv.recall is not none else '-' }}</strong> · false positives <strong>{{ lv.fp }}</strong></p>
+    {% else %}<p class="muted mt">No triaged items for this model yet.</p>{% endif %}</div></div>
+{% else %}<p class="muted">Not trained yet. Run <code>python scripts/train_models.py</code>.</p>{% endif %}</div>
+{% endfor %}
+{% endblock %}

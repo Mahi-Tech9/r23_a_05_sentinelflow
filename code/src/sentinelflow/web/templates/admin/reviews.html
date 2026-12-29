@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}Review queue{% endblock %}{% block content %}
+<h1>Escalation <span class="hl">queue</span></h1>
+<p class="muted">Only detections that an analyst has escalated as a possible false positive appear here.</p>
+<div class="tabs">{% for s, name in [('PENDING','Escalations'),('CLEARED','False positives'),('CONFIRMED','True positives')] %}
+<a href="/admin/reviews?status={{ s }}" class="{{ 'on' if status == s }}">{{ name }} ({{ counts.get(s, 0) }})</a>{% endfor %}</div>
+<div class="card scroll">{% if rows %}<table><thead><tr><th>Escalated</th><th>Type</th><th>Subject</th><th>Detection</th><th>Risk</th><th></th></tr></thead><tbody>
+{% for s in rows %}<tr><td class="small">{{ s.flagged_at|dt }}</td><td>{{ m.kind(s.kind) }}</td><td class="mono small">{{ m.src(s) }} {{ s.label[:70] }}</td><td>{{ m.badge(s.verdict) }}</td><td class="num">{{ (s.risk*100)|round|int }}</td><td><a class="btn sm {{ '' if status == 'PENDING' else 'ghost' }}" href="/admin/reviews/{{ s.id }}">{{ 'Triage' if status == 'PENDING' else 'View' }}</a></td></tr>{% endfor %}</tbody></table>
+{% else %}<p class="muted">Nothing here.</p>{% endif %}</div>{% endblock %}

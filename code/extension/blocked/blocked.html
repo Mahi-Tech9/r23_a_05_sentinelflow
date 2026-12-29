@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blocked by SentinelFlow</title><link rel="stylesheet" href="blocked.css">
+</head><body>
+<main id="card" class="card malicious">
+  <img src="../icons/icon128.png" alt="" width="72" height="72">
+  <h1 id="title">Site blocked</h1>
+  <p id="lead"></p>
+  <div id="url" class="mono"></div>
+  <p class="muted"><span id="provider"></span> <span id="score"></span></p>
+  <p id="msg" class="muted"></p>
+  <div id="esc" class="esc"></div>
+  <div class="row">
+    <button id="back" type="button">← Go back</button>
+    <button id="proceed" type="button" class="primary" hidden>Proceed anyway</button>
+    <button id="continue" type="button" class="primary" hidden>Continue (access granted)</button>
+    <a id="details" href="#" hidden>Provider report ↗</a>
+  </div>
+</main>
+<script type="module" src="blocked.js"></script>
+</body></html>

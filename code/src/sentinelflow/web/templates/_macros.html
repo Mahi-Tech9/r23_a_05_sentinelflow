@@ -1,0 +1,24 @@
+{% macro badge(v) %}<span class="badge v-{{ v|lower }}">{{ v }}</span>{% endmacro %}
+{% macro review(scan) %}
+  {% if scan.review_status == 'PENDING' %}<span class="badge b-pending">Escalated · awaiting triage</span>
+  {% elif scan.review_status == 'CLEARED' %}<span class="badge b-cleared">Closed · false positive</span>
+  {% elif scan.review_status == 'CONFIRMED' %}<span class="badge b-confirmed">Confirmed · true positive</span>
+  {% else %}<span class="badge b-none">Not escalated</span>{% endif %}
+{% endmacro %}
+{% macro meter(risk, verdict) %}<progress class="risk r-{{ verdict|lower }}" value="{{ (risk * 100)|round|int }}" max="100" aria-label="risk score"></progress>{% endmacro %}
+{% macro csrf_field() %}<input type="hidden" name="csrf_token" value="{{ csrf }}">{% endmacro %}
+{% macro kind(k) %}{{ {'file': 'Artifact', 'url': 'URL', 'data': 'Payload'}[k] }}{% endmacro %}
+{% macro reasons(items) %}
+  {% if items %}<ul class="reasons">
+  {% for r in items %}<li><strong>{{ r.title }}</strong>{% if r.detail %}<div class="muted small">{{ r.detail }}</div>{% endif %}</li>{% endfor %}
+  </ul>{% else %}<p class="muted">No indicators of compromise (IOCs) found.</p>{% endif %}
+{% endmacro %}
+{% macro agent_table(runs) %}
+<div class="scroll"><table><thead><tr><th>Detection agent</th><th class="num">Risk</th><th>Finding</th><th class="num">Latency</th></tr></thead><tbody>
+{% for r in runs %}<tr><td>{{ AGENT_TITLES.get(r.agent, r.agent) }}{% if r.detail.model %}<div class="muted small">{{ r.detail.model }}</div>{% endif %}</td>
+<td class="num">{{ (r.risk * 100)|round|int }}%</td>
+<td>{% if r.error %}<span class="badge v-suspicious">error</span> <span class="muted small">{{ r.error[:80] }}</span>{% elif r.agent == 'verdict' %}{{ badge(r.detail.verdict) }}{% elif r.flagged %}<span class="badge v-suspicious">IOC hit</span>{% else %}<span class="badge v-safe">no hit</span>{% endif %}</td>
+<td class="num">{{ r.latency_ms }} ms</td></tr>{% endfor %}
+</tbody></table></div>
+{% endmacro %}
+{% macro src(scan) %}{% if scan.source == 'extension' %}<span class="tag" title="Escalated automatically by the browser extension">ext</span>{% endif %}{% endmacro %}

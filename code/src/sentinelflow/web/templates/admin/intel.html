@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Decisions{% endblock %}{% block content %}
+<h1>Case <span class="hl">decisions</span></h1>
+<p class="muted">Verdicts you've set after triage. Revoking makes the pipeline analyse the item from scratch next time.</p>
+<div class="card scroll">{% if rows %}<table><thead><tr><th>Decision</th><th>Type</th><th>Subject</th><th>By</th><th>When</th><th></th></tr></thead><tbody>
+{% for e in rows %}<tr><td>{% if e.status == 'CLEAN' %}<span class="badge b-cleared">Clean · false positive</span>{% else %}<span class="badge b-confirmed">Malicious · true positive</span>{% endif %}</td><td>{{ m.kind(e.kind) }}</td><td class="mono small">{{ e.label[:70] }}{% if e.note %}<div class="muted">{{ e.note[:100] }}</div>{% endif %}</td><td>{{ e.decided_by }}</td><td class="small">{{ e.created_at|dt }}</td>
+<td><form method="post" action="/admin/intel/{{ e.id }}/revoke" class="inline">{{ m.csrf_field() }}<button class="btn ghost sm" type="submit" data-confirm="Revoke this decision?">Revoke</button></form></td></tr>{% endfor %}</tbody></table>
+{% else %}<p class="muted">No decisions yet.</p>{% endif %}</div>{% endblock %}
